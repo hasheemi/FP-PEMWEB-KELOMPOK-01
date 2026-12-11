@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  WARGA
+  PEMBINA
+}
+
+enum Satuan {
+  KG
+  PCS
+}
+
+enum StatusSetoran {
+  DIAJUKAN
+  DISETUJUI
+  DITOLAK
+  DIBATALKAN
+  SELESAI
+}
+
+enum StatusPenukaran {
+  DIAJUKAN
+  DIPROSES
+  SELESAI
+  DITOLAK
+}
+
+model User {
+  id         Int            @id @default(autoincrement())
+  nama       String
+  email      String         @unique
+  password   String
+  noHp       String?
+  role       Role           @default(WARGA)
+  poin       Int            @default(0)
+  createdAt  DateTime       @default(now())
+  grup       GrupAnggota[]
+  setoran    Setoran[]
+  penukaran  Penukaran[]
+  log        LogAktivitas[]
+  grupDibuat Grup[]
+  kategori   Kategori[]
+}
+
+model Grup {
+  id           Int           @id @default(autoincrement())
+  nama         String
+  alamat       String?
+  kodeUndangan String        @unique
+  pembinaId    Int
+  pembina      User          @relation(fields: [pembinaId], references: [id])
+  createdAt    DateTime      @default(now())
+  anggota      GrupAnggota[]
+  setoran      Setoran[]
+  stok         StokGrup[]
+}
+
+model GrupAnggota {
+  id       Int      @id @default(autoincrement())
+  userId   Int
+  grupId   Int
+  joinedAt DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id])
+  grup     Grup     @relation(fields: [grupId], references: [id])
+
+  @@unique([userId, grupId])
+}
+
+model Kategori {
+  id            Int             @id @default(autoincrement())
+  nama          String
+  satuan        Satuan          @default(KG)
+  poinPerSatuan Int
+  isActive      Boolean         @default(true)
+  pembinaId     Int
+  pembina       User            @relation(fields: [pembinaId], references: [id])
+  detail        DetailSetoran[]
+  stok          StokGrup[]
+  createdAt     DateTime        @default(now())
+}
+
+model Setoran {
+  id          Int           @id @default(autoincrement())
+  userId      Int
+  grupId      Int
+  status      StatusSetoran @default(DIAJUKAN)
+  totalPoin   Int           @default(0)
+  fotoUrl     String?
+  catatan     String?
+  alasanTolak String?
+  createdAt   DateTime      @default(now())
+  verifiedAt  DateTime?
+  user        User          @relation(fields: [userId], references: [id])
+  grup        Grup          @relation(fields: [grupId], references: [id])
+  detail      DetailSetoran[]
+}
+
+model DetailSetoran {
+  id         Int      @id @default(autoincrement())
+  setoranId  Int
+  kategoriId Int
+  jumlah     Float
+  poin       Int
+  setoran    Setoran  @relation(fields: [setoranId], references: [id], onDelete: Cascade)
+  kategori   Kategori @relation(fields: [kategoriId], references: [id])
+}
+
+model StokGrup {
+  id         Int      @id @default(autoincrement())
+  grupId     Int
+  kategoriId Int
+  jumlah     Float    @default(0)
+  grup       Grup     @relation(fields: [grupId], references: [id])
+  kategori   Kategori @relation(fields: [kategoriId], references: [id])
+
+  @@unique([grupId, kategoriId])
+}
+
+model Merchandise {
+  id             Int               @id @default(autoincrement())
+  nama           String
+  poinDibutuhkan Int
+  stok           Int               @default(0)
+  gambarUrl      String?
+  isActive       Boolean           @default(true)
+  detail         DetailPenukaran[]
+  createdAt      DateTime          @default(now())
+}
+
+model Penukaran {
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  status    StatusPenukaran  @default(DIAJUKAN)
+  totalPoin Int              @default(0)
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id])
+  detail    DetailPenukaran[]
+}
+
+model DetailPenukaran {
+  id            Int         @id @default(autoincrement())
+  penukaranId   Int
+  merchandiseId Int
+  jumlah        Int
+  poin          Int
+  penukaran     Penukaran   @relation(fields: [penukaranId], references: [id], onDelete: Cascade)
+  merchandise   Merchandise @relation(fields: [merchandiseId], references: [id])
+}
+
+model LogAktivitas {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  aksi      String
+  entitas   String
+  entitasId Int
+  detail    Json?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
