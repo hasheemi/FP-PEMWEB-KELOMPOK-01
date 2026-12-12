@@ -19,4 +19,10 @@
     min-height: 100%;
     font-family: var(--font-sans);
   }
+
+  /* Sembunyikan ikon mata bawaan Microsoft Edge agar tidak dobel dengan tombol toggle kustom */
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+    display: none;
+  }
 }

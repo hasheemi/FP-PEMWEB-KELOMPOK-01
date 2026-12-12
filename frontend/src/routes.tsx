@@ -1,10 +1,16 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { useAuth } from './hooks/useAuth'
+import { WargaLayout } from './layouts/WargaLayout'
 import { DashboardPlaceholder } from './pages/auth/DashboardPlaceholder'
 import { LoginPage } from './pages/auth/LoginPage'
 import { RegisterPage } from './pages/auth/RegisterPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { WargaDashboardPage } from './pages/warga/Dashboard'
+import { HistoriSetoranPage } from './pages/warga/Histori'
+import { SetoranDetailPage } from './pages/warga/SetoranDetail'
+import { SetorSampahPage } from './pages/warga/SetorSampah'
+import { TukarPoinPlaceholder } from './pages/warga/TukarPoinPlaceholder'
 import { getDashboardPathByRole } from './types/auth'
 
 function RootRedirect() {
@@ -52,15 +58,24 @@ export function AppRoutes() {
           element={<RegisterPage initialRole="PEMBINA" />}
         />
 
-        {/* Placeholder sementara untuk verifikasi redirect sesuai role */}
+        {/* Area Warga (Peran B — Auth & Warga) */}
         <Route
-          path="/warga/dashboard"
+          path="/warga"
           element={
             <ProtectedRoute allowedRoles={['WARGA']}>
-              <DashboardPlaceholder role="WARGA" />
+              <WargaLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<WargaDashboardPage />} />
+          <Route path="setor" element={<SetorSampahPage />} />
+          <Route path="histori" element={<HistoriSetoranPage />} />
+          <Route path="setoran/:id" element={<SetoranDetailPage />} />
+          <Route path="tukar" element={<TukarPoinPlaceholder />} />
+        </Route>
+
+        {/* Placeholder sementara untuk area Pembina (dikerjakan Peran C) */}
         <Route
           path="/pembina/dashboard"
           element={
