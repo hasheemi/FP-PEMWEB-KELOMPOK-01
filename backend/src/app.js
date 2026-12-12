@@ -1,44 +1,45 @@
-import 'dotenv/config';
 import express from 'express';
 import bodyParser from 'body-parser';
 import cors from 'cors';
-import { PrismaClient } from '@prisma/client';
+
+import { requestLogger } from './middlewares/logger.js';
+import { errorHandler, notFound } from './middlewares/errorHandler.js';
+import { UPLOAD_DIR } from './middlewares/upload.js';
+import prisma from './config/prisma.js';
+
+import authRoutes from './routes/auth.routes.js';
+import grupRoutes from './routes/grup.routes.js';
+import kategoriRoutes from './routes/kategori.routes.js';
+import setoranRoutes from './routes/setoran.routes.js';
+import merchandiseRoutes from './routes/merchandise.routes.js';
+import penukaranRoutes from './routes/penukaran.routes.js';
+import dashboardRoutes from './routes/dashboard.routes.js';
 
 const app = express();
-const prisma = new PrismaClient();
-const PORT = Number(process.env.PORT) || 3005;
 
-// Middleware global
-app.use(cors()); // izinkan semua origin
-app.use(bodyParser.json());
+// Global middleware
+app.use(requestLogger);
+app.use(cors());
+app.use(bodyParser.json({ limit: '1mb' }));
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));
 
-// GET / -> hello
+// Health check
 app.get('/', (req, res) => {
   res.json({ message: 'hello' });
 });
 
-// GET /db-check -> tes koneksi ke NeonDB
 app.get('/db-check', async (req, res) => {
   const startedAt = Date.now();
   try {
-    const rows = await prisma.$queryRaw`
-      SELECT
-        current_database() AS database,
-        current_user       AS "user",
-        version()          AS version
+    const [info] = await prisma.$queryRaw`
+      SELECT current_database() AS database, current_user AS "user", version() AS version
     `;
-    const info = rows[0] ?? {};
-
     res.json({
       status: 'ok',
       database: 'connected',
       latencyMs: Date.now() - startedAt,
-      info: {
-        database: info.database,
-        user: info.user,
-        version: info.version,
-      },
+      info,
     });
   } catch (error) {
     res.status(500).json({
@@ -50,31 +51,17 @@ app.get('/db-check', async (req, res) => {
   }
 });
 
-// 404
-app.use((req, res) => {
-  res.status(404).json({ message: 'Not found' });
-});
+// Feature routes
+app.use('/auth', authRoutes);
+app.use('/grup', grupRoutes);
+app.use('/kategori', kategoriRoutes);
+app.use('/setoran', setoranRoutes);
+app.use('/merchandise', merchandiseRoutes);
+app.use('/penukaran', penukaranRoutes);
+app.use('/dashboard', dashboardRoutes);
 
-// Error handler terpusat
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status || 500).json({
-    message: err.message || 'Internal server error',
-  });
-});
-
-const server = app.listen(PORT, () => {
-  console.log(`Server berjalan di http://localhost:${PORT}`);
-});
-
-// Graceful shutdown
-const shutdown = async () => {
-  console.log('\nMematikan server...');
-  await prisma.$disconnect();
-  server.close(() => process.exit(0));
-};
-
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+// 404 & error handler
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
