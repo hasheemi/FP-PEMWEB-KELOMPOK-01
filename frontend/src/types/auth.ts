@@ -1,5 +1,12 @@
 export type Role = 'WARGA' | 'PEMBINA'
 
+export interface UserGrupSummary {
+  id: number
+  nama: string
+  alamat?: string | null
+  kodeUndangan: string
+}
+
 export interface AuthUser {
   id: number
   nama: string
@@ -8,6 +15,8 @@ export interface AuthUser {
   role: Role
   poin: number
   createdAt?: string
+  grup?: UserGrupSummary[]
+  grupDibuat?: UserGrupSummary[]
 }
 
 export interface LoginPayload {

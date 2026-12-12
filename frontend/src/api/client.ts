@@ -4,8 +4,17 @@ import type {
   LoginPayload,
   RegisterPayload,
 } from '../types/auth'
+import type {
+  DashboardWargaData,
+  GrupItem,
+  KategoriItem,
+  PaginatedResponse,
+  SetoranItem,
+  SetoranListQuery,
+} from '../types/warga'
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) || '/api'
+const API_BASE_URL =
+  (import.meta.env.VITE_API_URL as string | undefined) || '/api'
 const TOKEN_STORAGE_KEY = 'token'
 
 export class ApiRequestError extends Error {
@@ -39,8 +48,8 @@ export function clearStoredToken(): void {
 function extractFieldErrors(
   data: Record<string, unknown>,
 ): Record<string, string> | undefined {
-  // Mendukung format error Zod / Express umum: { errors: { email: '...' } } atau { errors: [{ path: ['email'], message: '...' }] }
-  const rawErrors = data.errors
+  // Mendukung format error backend Hasheemi ({ details: [{ path, message }] }) maupun { errors }
+  const rawErrors = data.details ?? data.errors
   if (!rawErrors) return undefined
 
   if (Array.isArray(rawErrors)) {
@@ -50,7 +59,7 @@ function extractFieldErrors(
         const entry = item as Record<string, unknown>
         const path = Array.isArray(entry.path)
           ? String(entry.path[0] ?? '')
-          : String(entry.field ?? entry.path ?? '')
+          : String(entry.path ?? entry.field ?? '')
         const msg = typeof entry.message === 'string' ? entry.message : ''
         if (path && msg) {
           mapped[path] = msg
@@ -62,7 +71,9 @@ function extractFieldErrors(
 
   if (typeof rawErrors === 'object') {
     const mapped: Record<string, string> = {}
-    for (const [key, value] of Object.entries(rawErrors as Record<string, unknown>)) {
+    for (const [key, value] of Object.entries(
+      rawErrors as Record<string, unknown>,
+    )) {
       if (typeof value === 'string') {
         mapped[key] = value
       } else if (Array.isArray(value) && typeof value[0] === 'string') {
@@ -102,7 +113,7 @@ export async function apiFetch<T>(
       throw error
     }
     throw new ApiRequestError(
-      'Tidak dapat terhubung ke server backend. Pastikan server Express sudah berjalan.',
+      'Tidak dapat terhubung ke server backend. Pastikan server Express berjalan di port 3005.',
       0,
     )
   }
@@ -117,43 +128,171 @@ export async function apiFetch<T>(
   }
 
   if (!response.ok) {
-    const body = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>
-    const message =
+    const body = (
+      data && typeof data === 'object' ? data : {}
+    ) as Record<string, unknown>
+    const fieldErrors = extractFieldErrors(body)
+    const firstDetailMsg = fieldErrors ? Object.values(fieldErrors)[0] : null
+    const baseMessage =
       (typeof body.message === 'string' && body.message) ||
       (typeof body.error === 'string' && body.error) ||
       (response.status === 404
-        ? 'Endpoint API belum tersedia di backend (404).'
+        ? 'Endpoint API tidak ditemukan (404).'
         : `Terjadi kesalahan pada server (${response.status}).`)
 
-    throw new ApiRequestError(message, response.status, extractFieldErrors(body))
+    const message =
+      baseMessage === 'Validasi gagal' && firstDetailMsg
+        ? `${baseMessage}: ${firstDetailMsg}`
+        : baseMessage
+
+    throw new ApiRequestError(message, response.status, fieldErrors)
   }
 
   return data as T
 }
 
+function unwrapData<T>(payload: T | { data: T }): T {
+  if (payload && typeof payload === 'object' && 'data' in payload) {
+    return (payload as { data: T }).data
+  }
+  return payload as T
+}
+
 export const authApi = {
-  login(payload: LoginPayload): Promise<AuthResponse> {
-    return apiFetch<AuthResponse>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    })
+  async login(payload: LoginPayload): Promise<AuthResponse> {
+    const raw = await apiFetch<AuthResponse | { data: AuthResponse }>(
+      '/auth/login',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    )
+    return unwrapData(raw)
   },
 
-  register(payload: RegisterPayload): Promise<AuthResponse> {
-    return apiFetch<AuthResponse>('/auth/register', {
+  async register(payload: RegisterPayload): Promise<AuthResponse> {
+    const raw = await apiFetch<
+      AuthResponse | { data: AuthUser | AuthResponse; message?: string }
+    >('/auth/register', {
       method: 'POST',
       body: JSON.stringify(payload),
     })
+    if (raw && typeof raw === 'object' && 'data' in raw && raw.data) {
+      const inner = raw.data
+      if (typeof inner === 'object' && 'token' in inner) {
+        return inner as AuthResponse
+      }
+      return {
+        user: inner as AuthUser,
+        message: 'message' in raw ? raw.message : undefined,
+      }
+    }
+    return raw as AuthResponse
   },
 
   async me(signal?: AbortSignal): Promise<AuthUser> {
-    const res = await apiFetch<AuthUser | { user: AuthUser }>('/auth/me', {
+    const raw = await apiFetch<
+      AuthUser | { data: AuthUser } | { user: AuthUser }
+    >('/auth/me', {
       method: 'GET',
       signal,
     })
-    if (res && typeof res === 'object' && 'user' in res && res.user) {
-      return res.user
+    const unwrapped = unwrapData(raw)
+    if (
+      unwrapped &&
+      typeof unwrapped === 'object' &&
+      'user' in unwrapped &&
+      unwrapped.user
+    ) {
+      return unwrapped.user
     }
-    return res as AuthUser
+    return unwrapped as AuthUser
+  },
+}
+
+export const wargaApi = {
+  async getDashboard(signal?: AbortSignal): Promise<DashboardWargaData> {
+    const raw = await apiFetch<{ data: DashboardWargaData }>(
+      '/dashboard/warga',
+      { method: 'GET', signal },
+    )
+    return unwrapData(raw)
+  },
+
+  async getGrup(signal?: AbortSignal): Promise<GrupItem[]> {
+    const raw = await apiFetch<{ data: GrupItem[] }>('/grup', {
+      method: 'GET',
+      signal,
+    })
+    return unwrapData(raw)
+  },
+
+  async joinGrup(kodeUndangan: string): Promise<GrupItem> {
+    const raw = await apiFetch<{ data: GrupItem }>('/grup/join', {
+      method: 'POST',
+      body: JSON.stringify({ kodeUndangan: kodeUndangan.trim().toUpperCase() }),
+    })
+    return unwrapData(raw)
+  },
+
+  async getActiveKategori(signal?: AbortSignal): Promise<KategoriItem[]> {
+    const raw = await apiFetch<PaginatedResponse<KategoriItem>>(
+      '/kategori?isActive=true&limit=100',
+      { method: 'GET', signal },
+    )
+    return Array.isArray(raw.data) ? raw.data : []
+  },
+
+  getSetoranList(
+    query: SetoranListQuery,
+    signal?: AbortSignal,
+  ): Promise<PaginatedResponse<SetoranItem>> {
+    const params = new URLSearchParams()
+    if (query.search?.trim()) params.set('search', query.search.trim())
+    if (query.status) params.set('status', query.status)
+    if (query.grupId) params.set('grupId', query.grupId)
+    if (query.sortBy) params.set('sortBy', query.sortBy)
+    if (query.sortOrder) params.set('sortOrder', query.sortOrder)
+    params.set('page', String(query.page ?? 1))
+    params.set('limit', String(query.limit ?? 10))
+
+    return apiFetch<PaginatedResponse<SetoranItem>>(
+      `/setoran?${params.toString()}`,
+      { method: 'GET', signal },
+    )
+  },
+
+  async getSetoranDetail(
+    id: number | string,
+    signal?: AbortSignal,
+  ): Promise<SetoranItem> {
+    const raw = await apiFetch<{ data: SetoranItem }>(`/setoran/${id}`, {
+      method: 'GET',
+      signal,
+    })
+    return unwrapData(raw)
+  },
+
+  async createSetoran(formData: FormData): Promise<SetoranItem> {
+    const raw = await apiFetch<{ data: SetoranItem }>('/setoran', {
+      method: 'POST',
+      body: formData,
+    })
+    return unwrapData(raw)
+  },
+
+  async batalSetoran(
+    id: number | string,
+  ): Promise<{ setoranId: number; message?: string }> {
+    const raw = await apiFetch<{
+      data: { setoranId: number }
+      message?: string
+    }>(`/setoran/${id}/batal`, {
+      method: 'PATCH',
+    })
+    return {
+      setoranId: raw.data?.setoranId ?? Number(id),
+      message: raw.message,
+    }
   },
 }
