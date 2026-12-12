@@ -1,11 +1,18 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { useAuth } from './hooks/useAuth'
+import { PembinaLayout } from './layouts/PembinaLayout'
 import { WargaLayout } from './layouts/WargaLayout'
-import { DashboardPlaceholder } from './pages/auth/DashboardPlaceholder'
 import { LoginPage } from './pages/auth/LoginPage'
 import { RegisterPage } from './pages/auth/RegisterPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { AnggotaPage } from './pages/pembina/Anggota'
+import { PembinaDashboardPage } from './pages/pembina/Dashboard'
+import { GrupPage } from './pages/pembina/Grup'
+import { KategoriPage } from './pages/pembina/Kategori'
+import { MerchandisePage } from './pages/pembina/Merchandise'
+import { PembinaSetoranDetailPage } from './pages/pembina/SetoranDetail'
+import { VerifikasiSetoranPage } from './pages/pembina/Verifikasi'
 import { WargaDashboardPage } from './pages/warga/Dashboard'
 import { HistoriSetoranPage } from './pages/warga/Histori'
 import { SetoranDetailPage } from './pages/warga/SetoranDetail'
@@ -75,15 +82,24 @@ export function AppRoutes() {
           <Route path="tukar" element={<TukarPoinPlaceholder />} />
         </Route>
 
-        {/* Placeholder sementara untuk area Pembina (dikerjakan Peran C) */}
+        {/* Area Pembina (Dashboard, Verifikasi, Detail Setoran, Kategori, Grup, Anggota, Merchandise) */}
         <Route
-          path="/pembina/dashboard"
+          path="/pembina"
           element={
             <ProtectedRoute allowedRoles={['PEMBINA']}>
-              <DashboardPlaceholder role="PEMBINA" />
+              <PembinaLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<PembinaDashboardPage />} />
+          <Route path="verifikasi" element={<VerifikasiSetoranPage />} />
+          <Route path="setoran/:id" element={<PembinaSetoranDetailPage />} />
+          <Route path="kategori" element={<KategoriPage />} />
+          <Route path="grup" element={<GrupPage />} />
+          <Route path="anggota" element={<AnggotaPage />} />
+          <Route path="merchandise" element={<MerchandisePage />} />
+        </Route>
 
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

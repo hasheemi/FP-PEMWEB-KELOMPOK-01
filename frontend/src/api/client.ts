@@ -5,6 +5,21 @@ import type {
   RegisterPayload,
 } from '../types/auth'
 import type {
+  CreateGrupPayload,
+  CreateKategoriPayload,
+  CreateMerchandisePayload,
+  DashboardPembinaData,
+  GrupAnggotaItem,
+  GrupAnggotaListQuery,
+  KategoriListQuery,
+  MerchandiseItem,
+  MerchandiseListQuery,
+  PenukaranItem,
+  PenukaranListQuery,
+  UpdateKategoriPayload,
+  UpdateMerchandisePayload,
+} from '../types/pembina'
+import type {
   DashboardWargaData,
   GrupItem,
   KategoriItem,
@@ -292,6 +307,290 @@ export const wargaApi = {
     })
     return {
       setoranId: raw.data?.setoranId ?? Number(id),
+      message: raw.message,
+    }
+  },
+}
+
+export const pembinaApi = {
+  async getDashboard(
+    grupId?: string,
+    signal?: AbortSignal,
+  ): Promise<DashboardPembinaData> {
+    const params = new URLSearchParams()
+    if (grupId) params.set('grupId', grupId)
+    const qs = params.toString()
+    const raw = await apiFetch<{ data: DashboardPembinaData }>(
+      `/dashboard/pembina${qs ? `?${qs}` : ''}`,
+      { method: 'GET', signal },
+    )
+    return unwrapData(raw)
+  },
+
+  async getGrup(signal?: AbortSignal): Promise<GrupItem[]> {
+    const raw = await apiFetch<{ data: GrupItem[] }>('/grup', {
+      method: 'GET',
+      signal,
+    })
+    return unwrapData(raw)
+  },
+
+  async createGrup(payload: CreateGrupPayload): Promise<GrupItem> {
+    const body: CreateGrupPayload = { nama: payload.nama.trim() }
+    if (payload.alamat?.trim()) {
+      body.alamat = payload.alamat.trim()
+    }
+    const raw = await apiFetch<{ data: GrupItem }>('/grup', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
+    return unwrapData(raw)
+  },
+
+  getGrupAnggota(
+    grupId: number | string,
+    query: GrupAnggotaListQuery = {},
+    signal?: AbortSignal,
+  ): Promise<PaginatedResponse<GrupAnggotaItem>> {
+    const params = new URLSearchParams()
+    if (query.search?.trim()) params.set('search', query.search.trim())
+    params.set('page', String(query.page ?? 1))
+    params.set('limit', String(query.limit ?? 10))
+    return apiFetch<PaginatedResponse<GrupAnggotaItem>>(
+      `/grup/${grupId}/anggota?${params.toString()}`,
+      { method: 'GET', signal },
+    )
+  },
+
+  getKategoriList(
+    query: KategoriListQuery = {},
+    signal?: AbortSignal,
+  ): Promise<PaginatedResponse<KategoriItem>> {
+    const params = new URLSearchParams()
+    if (query.search?.trim()) params.set('search', query.search.trim())
+    if (query.isActive) params.set('isActive', query.isActive)
+    params.set('page', String(query.page ?? 1))
+    params.set('limit', String(query.limit ?? 10))
+    return apiFetch<PaginatedResponse<KategoriItem>>(
+      `/kategori?${params.toString()}`,
+      { method: 'GET', signal },
+    )
+  },
+
+  async createKategori(payload: CreateKategoriPayload): Promise<KategoriItem> {
+    const raw = await apiFetch<{ data: KategoriItem }>('/kategori', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+    return unwrapData(raw)
+  },
+
+  async updateKategori(
+    id: number | string,
+    payload: UpdateKategoriPayload,
+  ): Promise<KategoriItem> {
+    const raw = await apiFetch<{ data: KategoriItem }>(`/kategori/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    })
+    return unwrapData(raw)
+  },
+
+  async deleteKategori(
+    id: number | string,
+  ): Promise<{ data: KategoriItem; message?: string }> {
+    return apiFetch<{ data: KategoriItem; message?: string }>(
+      `/kategori/${id}`,
+      { method: 'DELETE' },
+    )
+  },
+
+  getSetoranList(
+    query: SetoranListQuery,
+    signal?: AbortSignal,
+  ): Promise<PaginatedResponse<SetoranItem>> {
+    const params = new URLSearchParams()
+    if (query.search?.trim()) params.set('search', query.search.trim())
+    if (query.status) params.set('status', query.status)
+    if (query.grupId) params.set('grupId', query.grupId)
+    if (query.sortBy) params.set('sortBy', query.sortBy)
+    if (query.sortOrder) params.set('sortOrder', query.sortOrder)
+    params.set('page', String(query.page ?? 1))
+    params.set('limit', String(query.limit ?? 10))
+
+    return apiFetch<PaginatedResponse<SetoranItem>>(
+      `/setoran?${params.toString()}`,
+      { method: 'GET', signal },
+    )
+  },
+
+  async getSetoranDetail(
+    id: number | string,
+    signal?: AbortSignal,
+  ): Promise<SetoranItem> {
+    const raw = await apiFetch<{ data: SetoranItem }>(`/setoran/${id}`, {
+      method: 'GET',
+      signal,
+    })
+    return unwrapData(raw)
+  },
+
+  async accSetoran(
+    id: number | string,
+  ): Promise<{ setoranId: number; totalPoin?: number; message?: string }> {
+    const raw = await apiFetch<{
+      data: { setoranId: number; totalPoin?: number }
+      message?: string
+    }>(`/setoran/${id}/acc`, {
+      method: 'PATCH',
+    })
+    return {
+      setoranId: raw.data?.setoranId ?? Number(id),
+      totalPoin: raw.data?.totalPoin,
+      message: raw.message,
+    }
+  },
+
+  async tolakSetoran(
+    id: number | string,
+    alasan: string,
+  ): Promise<{ setoranId: number; message?: string }> {
+    const raw = await apiFetch<{
+      data: { setoranId: number }
+      message?: string
+    }>(`/setoran/${id}/tolak`, {
+      method: 'PATCH',
+      body: JSON.stringify({ alasan: alasan.trim() }),
+    })
+    return {
+      setoranId: raw.data?.setoranId ?? Number(id),
+      message: raw.message,
+    }
+  },
+
+  async selesaiSetoran(
+    id: number | string,
+  ): Promise<{ setoranId: number; message?: string }> {
+    const raw = await apiFetch<{
+      data: { setoranId: number }
+      message?: string
+    }>(`/setoran/${id}/selesai`, {
+      method: 'PATCH',
+    })
+    return {
+      setoranId: raw.data?.setoranId ?? Number(id),
+      message: raw.message,
+    }
+  },
+
+  getMerchandiseList(
+    query: MerchandiseListQuery = {},
+    signal?: AbortSignal,
+  ): Promise<PaginatedResponse<MerchandiseItem>> {
+    const params = new URLSearchParams()
+    if (query.search?.trim()) params.set('search', query.search.trim())
+    if (query.isActive) params.set('isActive', query.isActive)
+    params.set('page', String(query.page ?? 1))
+    params.set('limit', String(query.limit ?? 10))
+    return apiFetch<PaginatedResponse<MerchandiseItem>>(
+      `/merchandise?${params.toString()}`,
+      { method: 'GET', signal },
+    )
+  },
+
+  async createMerchandise(
+    payload: CreateMerchandisePayload,
+  ): Promise<MerchandiseItem> {
+    const body: CreateMerchandisePayload = {
+      nama: payload.nama.trim(),
+      poinDibutuhkan: payload.poinDibutuhkan,
+      stok: payload.stok,
+      isActive: payload.isActive ?? true,
+    }
+    if (payload.gambarUrl?.trim()) {
+      body.gambarUrl = payload.gambarUrl.trim()
+    }
+    const raw = await apiFetch<{ data: MerchandiseItem }>('/merchandise', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
+    return unwrapData(raw)
+  },
+
+  async updateMerchandise(
+    id: number | string,
+    payload: UpdateMerchandisePayload,
+  ): Promise<MerchandiseItem> {
+    const raw = await apiFetch<{ data: MerchandiseItem }>(
+      `/merchandise/${id}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      },
+    )
+    return unwrapData(raw)
+  },
+
+  async deleteMerchandise(
+    id: number | string,
+  ): Promise<{ data: MerchandiseItem; message?: string }> {
+    return apiFetch<{ data: MerchandiseItem; message?: string }>(
+      `/merchandise/${id}`,
+      { method: 'DELETE' },
+    )
+  },
+
+  getPenukaranList(
+    query: PenukaranListQuery = {},
+    signal?: AbortSignal,
+  ): Promise<PaginatedResponse<PenukaranItem>> {
+    const params = new URLSearchParams()
+    if (query.search?.trim()) params.set('search', query.search.trim())
+    if (query.status) params.set('status', query.status)
+    params.set('page', String(query.page ?? 1))
+    params.set('limit', String(query.limit ?? 10))
+    return apiFetch<PaginatedResponse<PenukaranItem>>(
+      `/penukaran?${params.toString()}`,
+      { method: 'GET', signal },
+    )
+  },
+
+  async prosesPenukaran(
+    id: number | string,
+  ): Promise<{ penukaranId: number; message?: string }> {
+    const raw = await apiFetch<{
+      data: { penukaranId: number }
+      message?: string
+    }>(`/penukaran/${id}/proses`, { method: 'PATCH' })
+    return {
+      penukaranId: raw.data?.penukaranId ?? Number(id),
+      message: raw.message,
+    }
+  },
+
+  async selesaiPenukaran(
+    id: number | string,
+  ): Promise<{ penukaranId: number; message?: string }> {
+    const raw = await apiFetch<{
+      data: { penukaranId: number }
+      message?: string
+    }>(`/penukaran/${id}/selesai`, { method: 'PATCH' })
+    return {
+      penukaranId: raw.data?.penukaranId ?? Number(id),
+      message: raw.message,
+    }
+  },
+
+  async tolakPenukaran(
+    id: number | string,
+  ): Promise<{ penukaranId: number; refundPoin?: number; message?: string }> {
+    const raw = await apiFetch<{
+      data: { penukaranId: number; refundPoin?: number }
+      message?: string
+    }>(`/penukaran/${id}/tolak`, { method: 'PATCH' })
+    return {
+      penukaranId: raw.data?.penukaranId ?? Number(id),
+      refundPoin: raw.data?.refundPoin,
       message: raw.message,
     }
   },
