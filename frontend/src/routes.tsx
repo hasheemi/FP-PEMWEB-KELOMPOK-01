@@ -17,7 +17,7 @@ import { WargaDashboardPage } from './pages/warga/Dashboard'
 import { HistoriSetoranPage } from './pages/warga/Histori'
 import { SetoranDetailPage } from './pages/warga/SetoranDetail'
 import { SetorSampahPage } from './pages/warga/SetorSampah'
-import { TukarPoinPlaceholder } from './pages/warga/TukarPoinPlaceholder'
+import { TukarPoinPage } from './pages/warga/TukarPoin'
 import { getDashboardPathByRole } from './types/auth'
 
 function RootRedirect() {
@@ -79,7 +79,7 @@ export function AppRoutes() {
           <Route path="setor" element={<SetorSampahPage />} />
           <Route path="histori" element={<HistoriSetoranPage />} />
           <Route path="setoran/:id" element={<SetoranDetailPage />} />
-          <Route path="tukar" element={<TukarPoinPlaceholder />} />
+          <Route path="tukar" element={<TukarPoinPage />} />
         </Route>
 
         {/* Area Pembina (Dashboard, Verifikasi, Detail Setoran, Kategori, Grup, Anggota, Merchandise) */}

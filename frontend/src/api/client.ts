@@ -27,6 +27,7 @@ import type {
   SetoranItem,
   SetoranListQuery,
 } from '../types/warga'
+import type { CreatePenukaranPayload } from '../types/merchandise'
 
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined) || '/api'
@@ -593,5 +594,59 @@ export const pembinaApi = {
       refundPoin: raw.data?.refundPoin,
       message: raw.message,
     }
+  },
+}
+
+export const merchandiseApi = {
+  list(
+    params: MerchandiseListQuery = {},
+    signal?: AbortSignal,
+  ): Promise<PaginatedResponse<MerchandiseItem>> {
+    const query = new URLSearchParams()
+    if (params.search?.trim()) query.set('search', params.search.trim())
+    if (params.isActive !== undefined && params.isActive !== '') {
+      query.set('isActive', params.isActive)
+    }
+    query.set('page', String(params.page ?? 1))
+    query.set('limit', String(params.limit ?? 8))
+    return apiFetch<PaginatedResponse<MerchandiseItem>>(`/merchandise?${query.toString()}`, {
+      signal,
+    })
+  },
+
+  async create(payload: CreateMerchandisePayload): Promise<MerchandiseItem> {
+    const response = await apiFetch<{ data: MerchandiseItem }>('/merchandise', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+    return unwrapData(response)
+  },
+
+  async update(
+    id: number,
+    payload: UpdateMerchandisePayload,
+  ): Promise<MerchandiseItem> {
+    const response = await apiFetch<{ data: MerchandiseItem }>(`/merchandise/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    })
+    return unwrapData(response)
+  },
+
+  async deactivate(id: number): Promise<MerchandiseItem> {
+    const response = await apiFetch<{ data: MerchandiseItem }>(`/merchandise/${id}`, {
+      method: 'DELETE',
+    })
+    return unwrapData(response)
+  },
+}
+
+export const penukaranApi = {
+  async create(payload: CreatePenukaranPayload): Promise<PenukaranItem> {
+    const response = await apiFetch<{ data: PenukaranItem }>('/penukaran', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+    return unwrapData(response)
   },
 }
