@@ -12,6 +12,13 @@ import type {
   SetoranItem,
   SetoranListQuery,
 } from '../types/warga'
+import type {
+  CreatePenukaranPayload,
+  MerchandiseItem,
+  MerchandiseListResponse,
+  MerchandisePayload,
+  PenukaranItem,
+} from '../types/merchandise'
 
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined) || '/api'
@@ -294,5 +301,47 @@ export const wargaApi = {
       setoranId: raw.data?.setoranId ?? Number(id),
       message: raw.message,
     }
+  },
+}
+
+export const merchandiseApi = {
+  list(params: { search?: string; isActive?: boolean; page?: number; limit?: number } = {}, signal?: AbortSignal): Promise<MerchandiseListResponse> {
+    const query = new URLSearchParams()
+    if (params.search?.trim()) query.set('search', params.search.trim())
+    if (params.isActive !== undefined) query.set('isActive', String(params.isActive))
+    query.set('page', String(params.page ?? 1))
+    query.set('limit', String(params.limit ?? 8))
+    return apiFetch<MerchandiseListResponse>(`/merchandise?${query.toString()}`, { signal })
+  },
+
+  async create(payload: MerchandisePayload): Promise<MerchandiseItem> {
+    const response = await apiFetch<{ data: MerchandiseItem }>('/merchandise', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+    return unwrapData(response)
+  },
+
+  async update(id: number, payload: Partial<MerchandisePayload>): Promise<MerchandiseItem> {
+    const response = await apiFetch<{ data: MerchandiseItem }>(`/merchandise/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    })
+    return unwrapData(response)
+  },
+
+  async deactivate(id: number): Promise<MerchandiseItem> {
+    const response = await apiFetch<{ data: MerchandiseItem }>(`/merchandise/${id}`, { method: 'DELETE' })
+    return unwrapData(response)
+  },
+}
+
+export const penukaranApi = {
+  async create(payload: CreatePenukaranPayload): Promise<PenukaranItem> {
+    const response = await apiFetch<{ data: PenukaranItem }>('/penukaran', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+    return unwrapData(response)
   },
 }

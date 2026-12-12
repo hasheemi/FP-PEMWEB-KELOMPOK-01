@@ -10,7 +10,8 @@ import { WargaDashboardPage } from './pages/warga/Dashboard'
 import { HistoriSetoranPage } from './pages/warga/Histori'
 import { SetoranDetailPage } from './pages/warga/SetoranDetail'
 import { SetorSampahPage } from './pages/warga/SetorSampah'
-import { TukarPoinPlaceholder } from './pages/warga/TukarPoinPlaceholder'
+import { TukarPoinPage } from './pages/warga/TukarPoin'
+import { MerchandisePage } from './pages/pembina/Merchandise'
 import { getDashboardPathByRole } from './types/auth'
 
 function RootRedirect() {
@@ -72,7 +73,7 @@ export function AppRoutes() {
           <Route path="setor" element={<SetorSampahPage />} />
           <Route path="histori" element={<HistoriSetoranPage />} />
           <Route path="setoran/:id" element={<SetoranDetailPage />} />
-          <Route path="tukar" element={<TukarPoinPlaceholder />} />
+          <Route path="tukar" element={<TukarPoinPage />} />
         </Route>
 
         {/* Placeholder sementara untuk area Pembina (dikerjakan Peran C) */}
@@ -81,6 +82,14 @@ export function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={['PEMBINA']}>
               <DashboardPlaceholder role="PEMBINA" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/pembina/merchandise"
+          element={
+            <ProtectedRoute allowedRoles={['PEMBINA']}>
+              <MerchandisePage />
             </ProtectedRoute>
           }
         />

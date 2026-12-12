@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import type { Role } from '../../types/auth'
 
@@ -107,6 +107,14 @@ export function DashboardPlaceholder({ role }: DashboardPlaceholderProps) {
               </dd>
             </div>
           </dl>
+          {isPembina && (
+            <Link
+              to="/pembina/merchandise"
+              className="mt-6 inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
+            >
+              Kelola Merchandise
+            </Link>
+          )}
         </div>
       </main>
     </div>
