@@ -8,6 +8,7 @@ const router = Router();
 
 router.use(auth);
 
+// route terkait kategori yang diterima bank sampah
 router.get('/', c.list);
 router.post('/', authorize('PEMBINA'), validate(createKategoriSchema), c.create);
 router.put('/:id', authorize('PEMBINA'), validate(updateKategoriSchema), c.update);

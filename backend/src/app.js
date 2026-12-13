@@ -26,32 +26,34 @@ app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));
 
 // Health check
 app.get('/', (req, res) => {
-  res.json({ message: 'hello' });
+    res.json({ message: 'hello' });
 });
 
+// cek koneksi
 app.get('/db-check', async (req, res) => {
-  const startedAt = Date.now();
-  try {
-    const [info] = await prisma.$queryRaw`
+    const startedAt = Date.now();
+    try {
+        const [info] = await prisma.$queryRaw`
       SELECT current_database() AS database, current_user AS "user", version() AS version
     `;
-    res.json({
-      status: 'ok',
-      database: 'connected',
-      latencyMs: Date.now() - startedAt,
-      info,
-    });
-  } catch (error) {
-    res.status(500).json({
-      status: 'error',
-      database: 'disconnected',
-      latencyMs: Date.now() - startedAt,
-      message: error.message,
-    });
-  }
+        res.json({
+            status: 'ok',
+            database: 'connected',
+            latencyMs: Date.now() - startedAt,
+            info,
+        });
+    } catch (error) {
+        res.status(500).json({
+            status: 'error',
+            database: 'disconnected',
+            latencyMs: Date.now() - startedAt,
+            message: error.message,
+        });
+    }
 });
 
 // Feature routes
+// include route
 app.use('/auth', authRoutes);
 app.use('/grup', grupRoutes);
 app.use('/kategori', kategoriRoutes);

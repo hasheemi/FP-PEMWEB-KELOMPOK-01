@@ -8,7 +8,13 @@ const router = Router();
 
 router.use(auth);
 
+// route dashboard sesuai role
 router.get('/warga', authorize('WARGA'), c.warga);
-router.get('/pembina', authorize('PEMBINA'), validate(dashboardPembinaQuerySchema, 'query'), c.pembina);
+router.get(
+    '/pembina',
+    authorize('PEMBINA'),
+    validate(dashboardPembinaQuerySchema, 'query'),
+    c.pembina
+);
 
 export default router;

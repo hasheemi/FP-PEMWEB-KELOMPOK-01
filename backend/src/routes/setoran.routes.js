@@ -9,7 +9,14 @@ const router = Router();
 
 router.use(auth);
 
-router.post('/', authorize('WARGA'), upload.single('foto'), validate(createSetoranSchema), c.create);
+// flow penyetoran sampah
+router.post(
+    '/',
+    authorize('WARGA'),
+    upload.single('foto'),
+    validate(createSetoranSchema),
+    c.create
+);
 router.get('/', c.list);
 router.get('/:id', c.detail);
 router.patch('/:id/acc', authorize('PEMBINA'), c.acc);

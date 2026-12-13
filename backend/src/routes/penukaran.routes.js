@@ -8,6 +8,7 @@ const router = Router();
 
 router.use(auth);
 
+// flow penukaran merch
 router.post('/', authorize('WARGA'), validate(createPenukaranSchema), c.create);
 router.get('/', c.list);
 router.get('/:id', c.detail);

@@ -1,5 +1,6 @@
 import 'dotenv/config';
 
+// export semua config
 export const PORT = Number(process.env.PORT) || 3005;
 export const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
 export const JWT_EXPIRES_IN = '7d';
