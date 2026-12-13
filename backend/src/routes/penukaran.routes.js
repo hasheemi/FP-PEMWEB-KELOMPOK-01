@@ -10,6 +10,7 @@ router.use(auth);
 
 router.post('/', authorize('WARGA'), validate(createPenukaranSchema), c.create);
 router.get('/', c.list);
+router.get('/:id', c.detail);
 router.patch('/:id/proses', authorize('PEMBINA'), c.proses);
 router.patch('/:id/selesai', authorize('PEMBINA'), c.selesai);
 router.patch('/:id/tolak', authorize('PEMBINA'), c.tolak);

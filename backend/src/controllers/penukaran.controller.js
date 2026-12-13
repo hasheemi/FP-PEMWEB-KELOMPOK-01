@@ -117,6 +117,19 @@ export const list = asyncHandler(async (req, res) => {
   res.json(paginated(rows, total, pagination));
 });
 
+// GET /penukaran/:id
+export const detail = asyncHandler(async (req, res) => {
+  const id = parseId(req.params.id, 'penukaranId');
+
+  const penukaran = await prisma.penukaran.findUnique({ where: { id }, include });
+  if (!penukaran) throw ApiError.notFound('Penukaran tidak ditemukan');
+  if (req.user.role === 'WARGA' && penukaran.userId !== req.user.id) {
+    throw ApiError.forbidden('Tidak berhak melihat penukaran ini');
+  }
+
+  res.json({ data: penukaran });
+});
+
 // PATCH /penukaran/:id/proses (PEMBINA)
 export const proses = asyncHandler(async (req, res) => {
   const id = parseId(req.params.id, 'penukaranId');
@@ -182,9 +195,21 @@ export const tolak = asyncHandler(async (req, res) => {
     });
     if (updated.count === 0) throw ApiError.conflict('Penukaran sudah diproses');
 
+    // Saldo poin dihitung ulang dari transaksi setelah refund
+    const [masuk, dipakai] = await Promise.all([
+      tx.setoran.aggregate({
+        where: { userId: penukaran.userId, status: { in: ['DISETUJUI', 'SELESAI'] } },
+        _sum: { totalPoin: true },
+      }),
+      tx.penukaran.aggregate({
+        where: { userId: penukaran.userId, status: { in: ['DIAJUKAN', 'DIPROSES', 'SELESAI'] } },
+        _sum: { totalPoin: true },
+      }),
+    ]);
+    const saldoBaru = Math.max(0, (masuk._sum.totalPoin ?? 0) - (dipakai._sum.totalPoin ?? 0));
     await tx.user.update({
       where: { id: penukaran.userId },
-      data: { poin: { increment: penukaran.totalPoin } },
+      data: { poin: saldoBaru },
     });
     for (const d of penukaran.detail) {
       await tx.merchandise.update({

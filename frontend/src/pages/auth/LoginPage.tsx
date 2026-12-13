@@ -121,11 +121,11 @@ export function LoginPage({ initialRole = 'WARGA' }: LoginPageProps) {
       mode="login"
       role={role}
       onRoleChange={handleRoleChange}
-      title={isPembina ? 'Masuk Akun Pembina' : 'Masuk Akun Warga'}
+      title='Masuk'
       subtitle={
         isPembina
-          ? 'Kelola grup bank sampah, kategori, dan verifikasi setoran warga.'
-          : 'Pantau saldo poin, setor sampah, dan lihat histori setoranmu.'
+          ? 'Kelola grup, kategori, dan verifikasi setoran warga.'
+          : 'Pantau poin dan histori setoran sampahmu.'
       }
       footer={
         <>
@@ -133,7 +133,7 @@ export function LoginPage({ initialRole = 'WARGA' }: LoginPageProps) {
           <Link
             to={isPembina ? '/register/pembina' : '/register/warga'}
             className={`font-semibold underline-offset-2 hover:underline ${
-              isPembina ? 'text-teal-700' : 'text-emerald-700'
+              'text-emerald-700'
             }`}
           >
             Daftar sekarang
@@ -185,9 +185,7 @@ export function LoginPage({ initialRole = 'WARGA' }: LoginPageProps) {
           type="submit"
           disabled={isSubmitting}
           className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-65 ${
-            isPembina
-              ? 'bg-teal-700 hover:bg-teal-800 focus:ring-teal-500'
-              : 'bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-500'
+            'bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-500'
           }`}
         >
           {isSubmitting && (

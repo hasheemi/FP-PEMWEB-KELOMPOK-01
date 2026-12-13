@@ -14,12 +14,7 @@ export function TukarPoinPlaceholder() {
         Tukar Poin Merchandise
       </h1>
       <p className="mt-2 text-sm text-slate-500">
-        Halaman penukaran poin ini adalah placeholder sementara dari branch{' '}
-        <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700">
-          warga
-        </code>{' '}
-        dan akan diisi oleh anggota tim yang mengerjakan modul Merchandise &amp;
-        Penukaran (Peran D).
+        Tukarkan poin hasil setoran sampahmu dengan merchandise daur ulang.
       </p>
       <Link
         to="/warga/dashboard"

@@ -148,11 +148,11 @@ export function RegisterPage({ initialRole = 'WARGA' }: RegisterPageProps) {
       mode="register"
       role={role}
       onRoleChange={handleRoleChange}
-      title={isPembina ? 'Daftar Akun Pembina' : 'Daftar Akun Warga'}
+      title='Daftar Akun'
       subtitle={
         isPembina
-          ? 'Buat akun pengelola untuk mendirikan grup bank sampah di RT/Desa.'
-          : 'Buat akun untuk bergabung ke grup bank sampah dan mulai menyetor.'
+          ? 'Buat akun pengelola grup bank sampah.'
+          : 'Buat akun untuk bergabung ke grup bank sampah.'
       }
       footer={
         <>
@@ -160,7 +160,7 @@ export function RegisterPage({ initialRole = 'WARGA' }: RegisterPageProps) {
           <Link
             to={isPembina ? '/login/pembina' : '/login/warga'}
             className={`font-semibold underline-offset-2 hover:underline ${
-              isPembina ? 'text-teal-700' : 'text-emerald-700'
+              'text-emerald-700'
             }`}
           >
             Masuk di sini
@@ -186,7 +186,7 @@ export function RegisterPage({ initialRole = 'WARGA' }: RegisterPageProps) {
         />
 
         {isPembina && (
-          <div className="space-y-4 rounded-xl border border-teal-100 bg-teal-50/50 p-3.5">
+          <div className="space-y-4 rounded-xl border border-emerald-100 bg-emerald-50/40 p-3.5">
             <FormField
               id="reg-nama-bank"
               label="Nama Bank Sampah / RT-RW"
@@ -279,9 +279,7 @@ export function RegisterPage({ initialRole = 'WARGA' }: RegisterPageProps) {
           type="submit"
           disabled={isSubmitting}
           className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-65 ${
-            isPembina
-              ? 'bg-teal-700 hover:bg-teal-800 focus:ring-teal-500'
-              : 'bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-500'
+            'bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-500'
           }`}
         >
           {isSubmitting && (

@@ -160,7 +160,7 @@ export const acc = asyncHandler(async (req, res) => {
     });
     if (updated.count === 0) throw ApiError.conflict('Setoran sudah diproses');
 
-    // stok per kategori + poin warga
+    // stok per kategori
     for (const d of setoran.detail) {
       await tx.stokGrup.upsert({
         where: { grupId_kategoriId: { grupId: setoran.grupId, kategoriId: d.kategoriId } },
@@ -168,9 +168,23 @@ export const acc = asyncHandler(async (req, res) => {
         create: { grupId: setoran.grupId, kategoriId: d.kategoriId, jumlah: d.jumlah },
       });
     }
+
+    // Saldo poin dihitung ulang dari transaksi (poin masuk - poin dipakai),
+    // supaya tidak pernah drift akibat double-ACC atau data seed manual.
+    const [masuk, dipakai] = await Promise.all([
+      tx.setoran.aggregate({
+        where: { userId: setoran.userId, status: { in: ['DISETUJUI', 'SELESAI'] } },
+        _sum: { totalPoin: true },
+      }),
+      tx.penukaran.aggregate({
+        where: { userId: setoran.userId, status: { in: ['DIAJUKAN', 'DIPROSES', 'SELESAI'] } },
+        _sum: { totalPoin: true },
+      }),
+    ]);
+    const saldoBaru = Math.max(0, (masuk._sum.totalPoin ?? 0) - (dipakai._sum.totalPoin ?? 0));
     await tx.user.update({
       where: { id: setoran.userId },
-      data: { poin: { increment: setoran.totalPoin } },
+      data: { poin: saldoBaru },
     });
     await tx.logAktivitas.create({
       data: {

@@ -7,6 +7,8 @@ export type StatusSetoran =
 
 export type Satuan = 'KG' | 'PCS'
 
+export type StatusPenukaran = 'DIAJUKAN' | 'DIPROSES' | 'SELESAI' | 'DITOLAK'
+
 export interface GrupItem {
   id: number
   nama: string
@@ -84,12 +86,35 @@ export interface GrafikBulananItem {
   totalPoin: number
 }
 
+export interface PenukaranRingkasItem {
+  id: number
+  userId: number
+  status: StatusPenukaran
+  totalPoin: number
+  createdAt: string
+  detail: {
+    id: number
+    merchandiseId: number
+    jumlah: number
+    poin: number
+    merchandise: { id: number; nama: string; gambarUrl?: string | null }
+  }[]
+}
+
 export interface DashboardWargaData {
   poin: number
+  poinMasuk: number
+  poinDipakai: number
   totalKg: number
+  totalSampah: number
+  totalSetoranDisetujui: number
+  totalPenukaran: number
+  penukaranAktif: { jumlah: number; totalPoin: number }
   perStatus: Record<StatusSetoran, number>
+  perStatusPenukaran: Record<StatusPenukaran, number>
   grafik6Bulan: GrafikBulananItem[]
   historiTerbaru: SetoranItem[]
+  penukaranTerbaru: PenukaranRingkasItem[]
 }
 
 export interface SetoranListQuery {

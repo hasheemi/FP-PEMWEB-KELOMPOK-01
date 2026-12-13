@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { BrandMark } from '../components/Brand'
 import { useAuth } from '../hooks/useAuth'
 
 interface NavItem {
@@ -159,32 +160,7 @@ export function PembinaLayout() {
       >
         {/* Brand */}
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs">
-              <svg
-                className="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5" />
-                <path d="M11 19h8.2a1.8 1.8 0 0 0 1.55-.89 1.78 1.78 0 0 0 0-1.79l-1.22-2.11" />
-                <path d="m14 16-3 3 3 3" />
-                <path d="M8.293 13.596 7.196 9.5 3.1 10.598" />
-                <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843" />
-                <path d="m13.378 9.633 4.096 1.098 1.097-4.096" />
-              </svg>
-            </div>
-            <div>
-              <p className="text-sm font-bold text-slate-900">Bank Sampah</p>
-              <p className="text-[11px] font-semibold text-teal-700">
-                Portal Pembina
-              </p>
-            </div>
-          </div>
+          <BrandMark size={34} showTagline />
 
           <button
             type="button"
@@ -216,7 +192,7 @@ export function PembinaLayout() {
             </span>
           </div>
           <p className="mt-1 truncate text-sm font-extrabold tracking-tight">
-            {user?.nama ?? 'Pembina Bank Sampah'}
+            {user?.nama ?? 'Pembina'}
           </p>
           <p className="mt-0.5 text-[11px] text-teal-100/90">
             Verifikasi setoran, kategori &amp; grup
@@ -310,7 +286,7 @@ export function PembinaLayout() {
           </button>
 
           <p className="text-sm font-bold text-slate-900">
-            Bank Sampah Digital
+            WasteResik
           </p>
 
           <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-700 ring-1 ring-teal-200">

@@ -8,6 +8,7 @@ import { useAuth } from '../../hooks/useAuth'
 import type {
   DashboardWargaData,
   GrupItem,
+  StatusPenukaran,
   StatusSetoran,
 } from '../../types/warga'
 import {
@@ -212,13 +213,14 @@ export function WargaDashboardPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-600 to-teal-600 p-5 text-white shadow-xs">
               <p className="text-xs font-semibold tracking-wide text-emerald-100 uppercase">
-                Total Poin
+                Saldo Poin
               </p>
               <p className="mt-2 text-3xl font-extrabold tracking-tight">
                 {formatAngka(dashboard.poin)}
               </p>
               <p className="mt-1 text-xs text-emerald-100/90">
-                Saldo poin aktif saat ini
+                {formatAngka(dashboard.poinMasuk)} masuk ·{' '}
+                {formatAngka(dashboard.poinDipakai)} dipakai
               </p>
             </div>
 
@@ -492,8 +494,104 @@ export function WargaDashboardPage() {
               </div>
             )}
           </section>
+
+          {/* Penukaran Poin */}
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">
+                  Penukaran Poin
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Status penukaran merchandise yang kamu ajukan
+                </p>
+              </div>
+              <Link
+                to="/warga/tukar"
+                className="text-xs font-semibold text-emerald-700 hover:underline"
+              >
+                Tukar poin →
+              </Link>
+            </div>
+
+            {dashboard.penukaranTerbaru.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-10 text-center">
+                <p className="text-sm font-semibold text-slate-700">
+                  Belum ada penukaran
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Kumpulkan poin dari setoran, lalu tukarkan dengan merchandise.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {dashboard.penukaranTerbaru.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-2"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-slate-900">
+                          Penukaran #{item.id}
+                        </span>
+                        <PenukaranBadge status={item.status} />
+                      </div>
+                      <p className="truncate text-xs text-slate-600">
+                        {item.detail
+                          .map((d) => `${d.merchandise.nama} × ${d.jumlah}`)
+                          .join(', ')}
+                      </p>
+                    </div>
+
+                    <div className="text-left sm:text-right">
+                      <p className="text-sm font-bold text-rose-600">
+                        −{formatAngka(item.totalPoin)} Poin
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        {formatTanggal(item.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         </>
       ) : null}
     </div>
+  )
+}
+
+const PENUKARAN_BADGE: Record<
+  StatusPenukaran,
+  { label: string; className: string }
+> = {
+  DIAJUKAN: {
+    label: 'Diajukan',
+    className: 'bg-amber-50 text-amber-700 ring-amber-200',
+  },
+  DIPROSES: {
+    label: 'Diproses',
+    className: 'bg-sky-50 text-sky-700 ring-sky-200',
+  },
+  SELESAI: {
+    label: 'Selesai',
+    className: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  },
+  DITOLAK: {
+    label: 'Ditolak',
+    className: 'bg-rose-50 text-rose-700 ring-rose-200',
+  },
+}
+
+function PenukaranBadge({ status }: { status: StatusPenukaran }) {
+  const cfg = PENUKARAN_BADGE[status]
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${cfg.className}`}
+    >
+      {cfg.label}
+    </span>
   )
 }

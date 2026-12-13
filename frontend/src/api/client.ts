@@ -235,6 +235,20 @@ export const wargaApi = {
     return unwrapData(raw)
   },
 
+  async getPenukaran(
+    params: { status?: string; page?: number; limit?: number } = {},
+    signal?: AbortSignal,
+  ): Promise<PaginatedResponse<PenukaranItem>> {
+    const query = new URLSearchParams()
+    if (params.status) query.set('status', params.status)
+    query.set('page', String(params.page ?? 1))
+    query.set('limit', String(params.limit ?? 10))
+    return apiFetch<PaginatedResponse<PenukaranItem>>(
+      `/penukaran?${query.toString()}`,
+      { signal },
+    )
+  },
+
   async getGrup(signal?: AbortSignal): Promise<GrupItem[]> {
     const raw = await apiFetch<{ data: GrupItem[] }>('/grup', {
       method: 'GET',
