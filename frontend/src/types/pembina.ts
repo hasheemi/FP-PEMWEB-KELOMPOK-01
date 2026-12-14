@@ -96,6 +96,8 @@ export interface CreateMerchandisePayload {
   poinDibutuhkan: number
   stok: number
   gambarUrl?: string
+  // file gambar (multipart, maks 5MB) -> diunggah ke Neon Object Storage
+  gambar?: File | null
   isActive?: boolean
 }
 
@@ -104,6 +106,7 @@ export interface UpdateMerchandisePayload {
   poinDibutuhkan?: number
   stok?: number
   gambarUrl?: string
+  gambar?: File | null
   isActive?: boolean
 }
 

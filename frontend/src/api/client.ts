@@ -327,6 +327,32 @@ export const wargaApi = {
   },
 }
 
+// Kirim JSON biasa, atau FormData bila ada file gambar (Neon Object Storage)
+function buildMerchandiseBody(
+  payload: CreateMerchandisePayload | UpdateMerchandisePayload,
+  isCreate: boolean,
+): BodyInit {
+  if (!payload.gambar) {
+    const body: Record<string, unknown> = { ...payload }
+    delete body.gambar
+    if (typeof payload.gambarUrl === 'string' && payload.gambarUrl.trim()) {
+      body.gambarUrl = payload.gambarUrl.trim()
+    }
+    return JSON.stringify(body)
+  }
+
+  const form = new FormData()
+  if (payload.nama !== undefined) form.append('nama', payload.nama.trim())
+  if (payload.poinDibutuhkan !== undefined) {
+    form.append('poinDibutuhkan', String(payload.poinDibutuhkan))
+  }
+  if (payload.stok !== undefined) form.append('stok', String(payload.stok))
+  if (payload.isActive !== undefined) form.append('isActive', String(payload.isActive))
+  else if (isCreate) form.append('isActive', 'true')
+  form.append('gambar', payload.gambar)
+  return form
+}
+
 export const pembinaApi = {
   async getDashboard(
     grupId?: string,
@@ -516,18 +542,9 @@ export const pembinaApi = {
   async createMerchandise(
     payload: CreateMerchandisePayload,
   ): Promise<MerchandiseItem> {
-    const body: CreateMerchandisePayload = {
-      nama: payload.nama.trim(),
-      poinDibutuhkan: payload.poinDibutuhkan,
-      stok: payload.stok,
-      isActive: payload.isActive ?? true,
-    }
-    if (payload.gambarUrl?.trim()) {
-      body.gambarUrl = payload.gambarUrl.trim()
-    }
     const raw = await apiFetch<{ data: MerchandiseItem }>('/merchandise', {
       method: 'POST',
-      body: JSON.stringify(body),
+      body: buildMerchandiseBody(payload, true),
     })
     return unwrapData(raw)
   },
@@ -540,7 +557,7 @@ export const pembinaApi = {
       `/merchandise/${id}`,
       {
         method: 'PUT',
-        body: JSON.stringify(payload),
+        body: buildMerchandiseBody(payload, false),
       },
     )
     return unwrapData(raw)

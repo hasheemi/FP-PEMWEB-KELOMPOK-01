@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { auth, authorize } from '../middlewares/auth.js';
 import { validate } from '../middlewares/validate.js';
-import { upload } from '../middlewares/upload.js';
+import { multipart } from '../middlewares/upload.js';
+import { MAX_FOTO_BYTES } from '../config/env.js';
 import * as c from '../controllers/setoran.controller.js';
 import { createSetoranSchema, tolakSetoranSchema } from '../validators/setoran.validator.js';
 
@@ -9,13 +10,15 @@ const router = Router();
 
 router.use(auth);
 
-// flow penyetoran sampah
+// foto bukti setoran -> multipart field `foto`, maks 2MB
+const fotoUpload = multipart({ fileField: 'foto', maxBytes: MAX_FOTO_BYTES });
+
 router.post(
     '/',
     authorize('WARGA'),
-    upload.single('foto'),
+    fotoUpload,
     validate(createSetoranSchema),
-    c.create
+    c.create,
 );
 router.get('/', c.list);
 router.get('/:id', c.detail);

@@ -4,7 +4,7 @@ import cors from 'cors';
 
 import { requestLogger } from './middlewares/logger.js';
 import { errorHandler, notFound } from './middlewares/errorHandler.js';
-import { UPLOAD_DIR } from './middlewares/upload.js';
+import { LOCAL_UPLOAD_DIR, S3_BUCKET, S3_ENDPOINT, STORAGE_ENABLED } from './config/env.js';
 import prisma from './config/prisma.js';
 
 import authRoutes from './routes/auth.routes.js';
@@ -22,7 +22,8 @@ app.use(requestLogger);
 app.use(cors());
 app.use(bodyParser.json({ limit: '1mb' }));
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));
+// static hanya untuk fallback lokal saat Neon Object Storage belum aktif
+app.use('/uploads', express.static(LOCAL_UPLOAD_DIR, { maxAge: '7d' }));
 
 // Health check
 app.get('/', (req, res) => {
@@ -50,6 +51,15 @@ app.get('/db-check', async (req, res) => {
             message: error.message,
         });
     }
+});
+
+// status object storage (Neon / fallback lokal)
+app.get('/storage-check', (req, res) => {
+    res.json({
+        storage: STORAGE_ENABLED ? 'neon-object-storage' : 'local-fallback',
+        bucket: S3_BUCKET,
+        endpoint: S3_ENDPOINT || null,
+    });
 });
 
 // Feature routes

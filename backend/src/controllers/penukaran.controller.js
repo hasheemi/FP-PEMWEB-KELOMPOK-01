@@ -98,13 +98,27 @@ export const create = asyncHandler(async (req, res) => {
 
 // GET /penukaran
 // get semua merch yang ada
+// ?status=DIPROSES,SELESAI -> dukung banyak status sekaligus (dipisah koma)
 export const list = asyncHandler(async (req, res) => {
     const { status, search } = req.query;
     const pagination = parsePagination(req.query);
 
+    const statuses = status
+        ? String(status)
+              .split(',')
+              .map(s => s.trim().toUpperCase())
+              .filter(Boolean)
+        : [];
+    const statusFilter =
+        statuses.length === 1
+            ? { status: statuses[0] }
+            : statuses.length > 1
+              ? { status: { in: statuses } }
+              : {};
+
     const where = {
         ...(req.user.role === 'WARGA' ? { userId: req.user.id } : {}),
-        ...(status ? { status } : {}),
+        ...statusFilter,
         ...(search ? { user: { nama: { contains: search, mode: 'insensitive' } } } : {}),
     };
 

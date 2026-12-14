@@ -14,6 +14,7 @@ import { MerchandisePage } from './pages/pembina/Merchandise'
 import { PembinaSetoranDetailPage } from './pages/pembina/SetoranDetail'
 import { VerifikasiSetoranPage } from './pages/pembina/Verifikasi'
 import { WargaDashboardPage } from './pages/warga/Dashboard'
+import { BarangSayaPage } from './pages/warga/BarangSaya'
 import { HistoriSetoranPage } from './pages/warga/Histori'
 import { SetoranDetailPage } from './pages/warga/SetoranDetail'
 import { SetorSampahPage } from './pages/warga/SetorSampah'
@@ -80,6 +81,7 @@ export function AppRoutes() {
           <Route path="histori" element={<HistoriSetoranPage />} />
           <Route path="setoran/:id" element={<SetoranDetailPage />} />
           <Route path="tukar" element={<TukarPoinPage />} />
+          <Route path="penukaran" element={<BarangSayaPage />} />
         </Route>
 
         {/* Area Pembina (Dashboard, Verifikasi, Detail Setoran, Kategori, Grup, Anggota, Merchandise) */}

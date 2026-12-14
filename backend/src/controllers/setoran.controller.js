@@ -1,6 +1,7 @@
 import prisma from '../config/prisma.js';
+import { MAX_FOTO_BYTES } from '../config/env.js';
 import ApiError from '../utils/ApiError.js';
-import { saveUploadedFoto } from '../middlewares/upload.js';
+import { uploadImage } from '../middlewares/upload.js';
 import { asyncHandler, paginated, parseId, parsePagination } from '../utils/helpers.js';
 
 const include = {
@@ -73,7 +74,16 @@ export const create = asyncHandler(async (req, res) => {
         poin: Math.round(poinMap.get(d.kategoriId) * d.jumlah),
     }));
     const totalPoin = detailData.reduce((sum, d) => sum + d.poin, 0);
-    const fotoUrl = await saveUploadedFoto(req.file);
+    // foto bukti -> Neon Object Storage (maks 2MB)
+    const foto = req.file
+        ? await uploadImage({
+              buffer: req.file.buffer,
+              mimetype: req.file.mimetype,
+              prefix: 'setoran',
+              maxBytes: MAX_FOTO_BYTES,
+          })
+        : null;
+    const fotoUrl = foto?.url ?? null;
 
     const setoran = await prisma.$transaction(async tx => {
         const created = await tx.setoran.create({

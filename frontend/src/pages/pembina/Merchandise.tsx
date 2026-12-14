@@ -95,6 +95,7 @@ export function MerchandisePage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editingMerch, setEditingMerch] = useState<MerchandiseItem | null>(null)
   const [form, setForm] = useState<MerchFormState>(EMPTY_FORM)
+  const [gambarFile, setGambarFile] = useState<File | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
@@ -228,6 +229,7 @@ export function MerchandisePage() {
   const openCreateModal = () => {
     setEditingMerch(null)
     setForm(EMPTY_FORM)
+    setGambarFile(null)
     setFieldErrors({})
     setFormError(null)
     setModalOpen(true)
@@ -242,6 +244,7 @@ export function MerchandisePage() {
       gambarUrl: item.gambarUrl ?? '',
       isActive: item.isActive,
     })
+    setGambarFile(null)
     setFieldErrors({})
     setFormError(null)
     setModalOpen(true)
@@ -263,6 +266,9 @@ export function MerchandisePage() {
     if (!Number.isInteger(stokNum) || stokNum < 0) {
       nextErrors.stok = 'Stok harus bilangan bulat >= 0.'
     }
+    if (gambarFile && gambarFile.size > 5 * 1024 * 1024) {
+      nextErrors.gambar = 'Ukuran gambar maksimal 5MB.'
+    }
 
     if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors)
@@ -279,6 +285,7 @@ export function MerchandisePage() {
           poinDibutuhkan: poinNum,
           stok: stokNum,
           gambarUrl: form.gambarUrl.trim() || undefined,
+          gambar: gambarFile,
           isActive: form.isActive,
         })
         setFeedback({
@@ -291,6 +298,7 @@ export function MerchandisePage() {
           poinDibutuhkan: poinNum,
           stok: stokNum,
           gambarUrl: form.gambarUrl.trim() || undefined,
+          gambar: gambarFile,
           isActive: true,
         })
         setFeedback({
@@ -949,11 +957,45 @@ export function MerchandisePage() {
 
           <div className="space-y-1.5">
             <label
-              htmlFor="merch-gambar"
+              htmlFor="merch-gambar-file"
               className="block text-sm font-semibold text-slate-700"
             >
-              URL Gambar (Opsional)
+              Gambar Merchandise (Opsional, maks 5MB)
             </label>
+            <input
+              id="merch-gambar-file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={isSaving}
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null
+                setGambarFile(file)
+                setFieldErrors((prev) => ({ ...prev, gambar: '' }))
+              }}
+              className="w-full cursor-pointer rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-700 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-teal-800"
+            />
+            {(gambarFile || form.gambarUrl) && (
+              <div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <img
+                  src={gambarFile ? URL.createObjectURL(gambarFile) : form.gambarUrl}
+                  alt="Pratinjau gambar merchandise"
+                  className="h-14 w-14 rounded-lg object-cover"
+                />
+                <div className="min-w-0 text-xs text-slate-600">
+                  <p className="truncate font-semibold text-slate-800">
+                    {gambarFile ? gambarFile.name : 'Gambar saat ini'}
+                  </p>
+                  <p>
+                    {gambarFile
+                      ? (gambarFile.size / 1024).toFixed(0) + ' KB'
+                      : 'Kosongkan file untuk mempertahankan gambar lama'}
+                  </p>
+                </div>
+              </div>
+            )}
+            {fieldErrors.gambar && (
+              <p className="text-xs font-medium text-rose-600">{fieldErrors.gambar}</p>
+            )}
             <input
               id="merch-gambar"
               type="text"
@@ -961,9 +1003,9 @@ export function MerchandisePage() {
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, gambarUrl: e.target.value }))
               }
-              placeholder="https://... atau /uploads/..."
+              placeholder="atau tempel URL gambar (opsional)"
               disabled={isSaving}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-200"
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-600 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-200"
             />
           </div>
 

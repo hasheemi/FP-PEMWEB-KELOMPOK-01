@@ -1,8 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
-import multer from 'multer';
 import ApiError from '../utils/ApiError.js';
-import { MAX_UPLOAD_BYTES } from '../config/env.js';
 
 // handle error
 
@@ -12,14 +10,6 @@ export const notFound = (req, res) => {
 
 // eslint-disable-next-line no-unused-vars
 export const errorHandler = (err, req, res, next) => {
-    if (err instanceof multer.MulterError) {
-        const message =
-            err.code === 'LIMIT_FILE_SIZE'
-                ? `Ukuran file maksimal ${MAX_UPLOAD_BYTES / (1024 * 1024)}MB`
-                : err.message;
-        return res.status(400).json({ message });
-    }
-
     if (err instanceof z.ZodError) {
         return res.status(400).json({
             message: 'Validasi gagal',

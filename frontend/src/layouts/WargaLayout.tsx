@@ -7,7 +7,7 @@ import { formatAngka } from '../utils/format'
 interface NavItem {
   to: string
   label: string
-  icon: 'dashboard' | 'setor' | 'histori' | 'tukar'
+  icon: 'dashboard' | 'setor' | 'histori' | 'tukar' | 'barang'
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -15,6 +15,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/warga/setor', label: 'Setor Sampah', icon: 'setor' },
   { to: '/warga/histori', label: 'Histori Setoran', icon: 'histori' },
   { to: '/warga/tukar', label: 'Tukar Poin', icon: 'tukar' },
+  { to: '/warga/penukaran', label: 'Barang Saya', icon: 'barang' },
 ]
 
 function NavIcon({ type }: { type: NavItem['icon'] }) {
@@ -66,6 +67,20 @@ function NavIcon({ type }: { type: NavItem['icon'] }) {
           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
           <path d="M3 3v5h5" />
           <path d="M12 7v5l4 2" />
+        </svg>
+      )
+    case 'barang':
+      return (
+        <svg
+          className="h-4.5 w-4.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3 7h18M5 7l1 13h12l1-13M9 7V4h6v3M10 11v5m4-5v5" />
         </svg>
       )
     case 'tukar':

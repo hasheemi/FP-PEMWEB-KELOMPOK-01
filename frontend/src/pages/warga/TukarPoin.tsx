@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ApiRequestError, merchandiseApi, penukaranApi } from '../../api/client'
 import { Empty } from '../../components/common/Empty'
 import { ErrorState } from '../../components/common/ErrorState'
@@ -102,9 +103,28 @@ export function TukarPoinPage() {
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Tukar Poin</h1>
           <p className="mt-1 text-sm text-slate-500">Pilih hadiah dari katalog merchandise bank sampah.</p>
         </div>
-        <div className="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 px-5 py-3 text-white shadow-xs">
-          <p className="text-[11px] font-semibold text-emerald-100">Saldo poin tersedia</p>
-          <p className="mt-0.5 text-2xl font-extrabold tracking-tight">{formatAngka(user?.poin ?? 0)} <span className="text-xs font-semibold text-emerald-100">Poin</span></p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Link
+            to="/warga/penukaran"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-xs font-bold text-emerald-700 shadow-xs transition hover:bg-emerald-50"
+          >
+            <svg
+              className="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 7h18M5 7l1 13h12l1-13M9 7V4h6v3M10 11v5m4-5v5" />
+            </svg>
+            Barang Saya
+          </Link>
+          <div className="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 px-5 py-3 text-white shadow-xs">
+            <p className="text-[11px] font-semibold text-emerald-100">Saldo poin tersedia</p>
+            <p className="mt-0.5 text-2xl font-extrabold tracking-tight">{formatAngka(user?.poin ?? 0)} <span className="text-xs font-semibold text-emerald-100">Poin</span></p>
+          </div>
         </div>
       </div>
 
